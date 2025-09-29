@@ -1,4 +1,3 @@
-# lexer.py
 import csv
 
 def load_dfa_from_csv(filename):
@@ -40,7 +39,7 @@ def simulate_dfa(dfa, accepts, alphabet, source_code):
     for ch in source_code:
         if ch == "\n":
             line += 1
-            flush_token()  # quebra de linha força flush
+            flush_token() 
             continue
 
         if ch not in alphabet:
@@ -74,10 +73,9 @@ def save_outputs(fita, tabela):
             writer.writerow([linha, lex, rotulo])
 
 if __name__ == "__main__":
-    dfa, accepts, alphabet = load_dfa_from_csv("dfa_etapas.csv")
+    dfa, accepts, alphabet = load_dfa_from_csv("dfa.csv")
     with open("testes.txt") as f:
         source = f.read()
 
     fita, tabela = simulate_dfa(dfa, accepts, alphabet, source)
     save_outputs(fita, tabela)
-    print("✅ Lexer concluído! Gerados: fita.txt e tabela.csv")

@@ -30,7 +30,7 @@ def nfa_from_literal(literal, token):
     n.add_accept(cur, token) 
     return n
 
-# AFND para identificador: [a-zA-Z][a-zA-Z0-9]*
+# AFND para identificador: 
 def nfa_for_id(token="id"):
     n = NFA()
     start = n.start
@@ -45,7 +45,7 @@ def nfa_for_id(token="id"):
     n.add_accept(loop, token)  # estado final correto
     return n
 
-# AFND para números: [0-9]+
+# AFND para números: 
 def nfa_for_number(token="num"):
     n = NFA()
     start = n.start
@@ -89,7 +89,7 @@ if __name__ == "__main__":
     afnd_global = combine_nfas(nfas)
 
     # Salvar AFND em arquivo
-    with open("afnd_etapas.txt", "w") as f:
+    with open("afnd.txt", "w") as f:
         f.write("AFND transitions:\n")
         for s, trans in afnd_global.transitions.items():
             f.write(f"State {s}\n")
@@ -100,4 +100,4 @@ if __name__ == "__main__":
         for s, tok in afnd_global.accepts.items():
             f.write(f"  State {s}: {tok}\n")
 
-    print("✅ AFND salvo em afnd_etapas.txt")
+

@@ -1,19 +1,19 @@
-# etapa2_dfa_completo.py
+
 import csv
 from collections import defaultdict, deque
-import criar_afnd  # seu módulo que cria NFAs
+import criar_afnd  
 
-# === Funções auxiliares ===
-def epsilon_closure(transitions, states):
+#  Funções auxiliares 
+def epsilon_fecho(transitions, states):
     stack = list(states)
-    closure = set(states)
+    fecho = set(states)
     while stack:
         s = stack.pop()
         for t in transitions[s].get(None, []):
-            if t not in closure:
-                closure.add(t)
+            if t not in fecho:
+                fecho.add(t)
                 stack.append(t)
-    return closure
+    return fecho
 
 def move(transitions, states, symbol):
     result = set()
@@ -21,12 +21,12 @@ def move(transitions, states, symbol):
         result.update(transitions[s].get(symbol, []))
     return result
 
-# === Conversão NFA -> DFA ===
+#  Conversão NFA -> DFA 
 def nfa_to_dfa(nfa, alphabet, priority_tokens=None):
     if priority_tokens is None:
         priority_tokens = []
 
-    start = frozenset(epsilon_closure(nfa["transitions"], {nfa["start"]}))
+    start = frozenset(epsilon_fecho(nfa["transitions"], {nfa["start"]}))
     dfa_states = {start: "0"}
     dfa_transitions = {}
     dfa_accepts = {}
@@ -50,7 +50,7 @@ def nfa_to_dfa(nfa, alphabet, priority_tokens=None):
 
         # Criar transições para cada símbolo
         for sym in alphabet:
-            target = frozenset(epsilon_closure(nfa["transitions"], move(nfa["transitions"], current, sym)))
+            target = frozenset(epsilon_fecho(nfa["transitions"], move(nfa["transitions"], current, sym)))
             if not target:
                 dfa_transitions[current_name][sym] = "-"
                 continue
@@ -60,14 +60,13 @@ def nfa_to_dfa(nfa, alphabet, priority_tokens=None):
                 next_name += 1
             dfa_transitions[current_name][sym] = dfa_states[target]
 
-    # Adicionar estado de erro
     dfa_transitions["ERROR"] = {sym: "-" for sym in alphabet}
 
     return dfa_transitions, dfa_accepts
 
-# === Execução principal ===
+#  Execução principal 
 if __name__ == "__main__":
-    # Ler tokens literais do arquivo
+    
     tokens = []
     with open("tokens.txt") as f:
         for line in f:
@@ -77,8 +76,8 @@ if __name__ == "__main__":
 
     # Criar NFAs individuais
     nfas = [criar_afnd.nfa_from_literal(lit, tok) for lit, tok in tokens if tok not in ["id", "num"]]
-    nfas.append(criar_afnd.nfa_for_id())      # adiciona ID
-    nfas.append(criar_afnd.nfa_for_number())  # adiciona números
+    nfas.append(criar_afnd.nfa_for_id())      
+    nfas.append(criar_afnd.nfa_for_number())  
 
     # Combinar em AFND global
     afnd_global = criar_afnd.combine_nfas(nfas)
@@ -106,7 +105,7 @@ if __name__ == "__main__":
 
     # Salvar DFA em CSV
     headers = ["Estado"] + sorted(alphabet) + ["Aceitação"]
-    with open("dfa_etapas.csv", "w", newline="") as f:
+    with open("dfa.csv", "w", newline="") as f:
         writer = csv.writer(f)
         writer.writerow(headers)
         for state, trans in dfa_transitions.items():
@@ -116,4 +115,3 @@ if __name__ == "__main__":
             row.append(dfa_accepts.get(state, ""))
             writer.writerow(row)
 
-    print("✅ DFA construído e salvo em dfa_etapas.csv")
