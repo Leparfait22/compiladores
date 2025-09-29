@@ -1,0 +1,2 @@
+FITA:
+enquanto id < num { id = id + num } se id == id { id = id + num } $
